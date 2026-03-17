@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CloudWork</title>
+  <meta name="theme-color" content="#378ADD"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-title" content="CloudWork"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Sora:wght@700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --sb-bg:#EEF4FD;--sb-surface:#FFFFFF;--sb-border:rgba(55,138,221,.13);
+      --sb-text:#253347;--sb-muted:#7A8FA8;--sb-active-bg:#DCE9F9;--sb-active-c:#185FA5;
+      --ws-bg:#0D1016;--ws-surface:#151923;--ws-surface-2:#1C2133;
+      --ws-border:rgba(255,255,255,.06);--ws-text:#CDD5E8;--ws-muted:#5A6480;--ws-muted-2:#313A57;
+      --accent:#378ADD;--accent-dk:#185FA5;
+      --c-img:#1D9E75;--c-img-bg:#0A4033;
+      --c-code:#7F77DD;--c-code-bg:#2A2660;
+      --c-doc:#378ADD;--c-doc-bg:#0C2E60;
+      --c-other:#BA7517;--c-other-bg:#3A2106;
+      --r:10px;--r-sm:6px;--r-lg:14px;
+    }
+    html,body{height:100%;overflow:hidden;background:var(--ws-bg);font-family:'DM Sans',sans-serif;color:var(--ws-text)}
+    button{font-family:inherit;cursor:pointer}
+    *:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+    /* ── APP SHELL ── */
+    #app{display:flex;height:100vh}
+
+    /* ── SIDEBAR ── */
+    #sidebar{width:220px;min-width:220px;background:var(--sb-bg);border-right:1px solid var(--sb-border);display:flex;flex-direction:column;overflow:hidden}
+    .sb-head{padding:18px 15px 13px;border-bottom:1px solid var(--sb-border)}
+    .sb-logo{font-family:'Sora',sans-serif;font-size:15.5px;font-weight:700;color:var(--sb-text);display:flex;align-items:center;gap:9px;letter-spacing:-.3px}
+    .sb-sub{font-size:10.5px;color:var(--sb-muted);margin-top:3px}
+    .sb-sec{font-size:9.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--sb-muted);padding:12px 15px 5px}
+    #spaces-list{flex:1;overflow-y:auto;padding:0 7px}
+    #spaces-list::-webkit-scrollbar{width:3px}
+    #spaces-list::-webkit-scrollbar-thumb{background:var(--sb-border);border-radius:3px}
+    .sp-btn{display:flex;align-items:center;gap:9px;padding:8px 9px;width:100%;border-radius:var(--r);border:none;background:transparent;font-size:12.5px;color:var(--sb-text);text-align:left;transition:background .12s;margin-bottom:2px}
+    .sp-btn:hover{background:rgba(55,138,221,.09)}
+    .sp-btn.active{background:var(--sb-active-bg);color:var(--sb-active-c);font-weight:500}
+    .sp-icon{width:27px;height:27px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+    .sp-label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .sp-count{font-size:9.5px;font-weight:600;background:rgba(0,0,0,.07);color:var(--sb-muted);padding:1px 6px;border-radius:8px}
+    .sp-btn.active .sp-count{background:rgba(55,138,221,.2);color:var(--sb-active-c)}
+    .add-sp{display:flex;align-items:center;gap:8px;padding:8px 9px;margin:5px 7px;border-radius:var(--r);border:1.5px dashed rgba(55,138,221,.28);background:transparent;font-size:12px;color:var(--sb-muted);transition:all .12s}
+    .add-sp:hover{color:var(--sb-text);border-color:rgba(55,138,221,.55)}
+    .storage-wrap{padding:11px 15px 14px;border-top:1px solid var(--sb-border)}
+    .storage-lbl{font-size:10px;color:var(--sb-muted);display:flex;justify-content:space-between;margin-bottom:5px}
+    .storage-track{height:3px;background:rgba(55,138,221,.13);border-radius:3px;overflow:hidden}
+    .storage-fill{height:100%;background:var(--accent);border-radius:3px;transition:width .3s}
+
+    /* ── WORKSPACE ── */
+    #workspace{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+    #ws-hdr{padding:14px 20px;background:var(--ws-surface);border-bottom:1px solid var(--ws-border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+    .ws-title{font-family:'Sora',sans-serif;font-size:17px;font-weight:700;color:var(--ws-text);letter-spacing:-.3px}
+    .ws-sub{font-size:11.5px;color:var(--ws-muted);margin-top:2px}
+    .ws-acts{display:flex;gap:8px;align-items:center}
+    .btn-primary{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:500;display:flex;align-items:center;gap:6px;transition:background .12s;white-space:nowrap}
+    .btn-primary:hover{background:var(--accent-dk)}
+    .btn-ghost{background:transparent;border:1px solid var(--ws-border);border-radius:8px;padding:8px 12px;font-size:12.5px;color:var(--ws-muted);transition:all .12s}
+    .btn-ghost:hover{background:var(--ws-surface-2);color:var(--ws-text);border-color:rgba(255,255,255,.13)}
+
+    /* ── FILE AREA ── */
+    #file-area{flex:1;overflow-y:auto;padding:20px;position:relative}
+    #file-area::-webkit-scrollbar{width:4px}
+    #file-area::-webkit-scrollbar-thumb{background:var(--ws-muted-2);border-radius:4px}
+    #drop-overlay{display:none;position:absolute;inset:0;background:rgba(55,138,221,.07);border:2px dashed var(--accent);border-radius:var(--r-lg);z-index:100;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:var(--accent);pointer-events:none}
+    #drop-overlay.on{display:flex}
+    #file-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+
+    /* ── FILE CARD ── */
+    .fc{background:var(--ws-surface);border:1px solid var(--ws-border);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:border-color .12s,transform .12s;position:relative}
+    .fc:hover{border-color:rgba(255,255,255,.14);transform:translateY(-1px)}
+    .fc.selected{border-color:var(--accent)}
+    .fc-prev{height:106px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+    .fc-prev img{width:100%;height:100%;object-fit:cover}
+    .fc-badge{position:absolute;top:7px;right:7px;font-size:9px;font-weight:600;letter-spacing:.4px;padding:2px 6px;border-radius:4px;text-transform:uppercase;font-family:'JetBrains Mono',monospace}
+    .fc-meta{padding:10px 11px 11px}
+    .fc-name{font-size:12px;font-weight:500;color:var(--ws-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:4px}
+    .fc-info{font-size:9.5px;color:var(--ws-muted);font-family:'JetBrains Mono',monospace;display:flex;justify-content:space-between}
+    .fc-todos{display:flex;align-items:center;gap:4px;margin-top:6px;font-size:10px;color:var(--ws-muted)}
+    .tdot{width:5px;height:5px;border-radius:50%;background:var(--c-img);flex-shrink:0}
+
+    /* ── EMPTY STATES ── */
+    .empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:60px 40px;color:var(--ws-muted)}
+    .empty h3{font-family:'Sora',sans-serif;font-size:18px;font-weight:700;color:var(--ws-text);letter-spacing:-.2px}
+    .empty p{font-size:13px;line-height:1.6;max-width:300px}
+    .drop-cta{border:2px dashed var(--ws-muted-2);border-radius:var(--r-lg);padding:32px 24px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;transition:all .14s;background:rgba(255,255,255,.015);text-align:center;max-width:280px}
+    .drop-cta:hover{border-color:var(--accent);background:rgba(55,138,221,.05)}
+    .drop-cta p{font-size:12.5px;color:var(--ws-muted)}
+    .drop-cta strong{color:var(--accent)}
+
+    /* ── DETAIL PANEL ── */
+    #dp{width:0;min-width:0;overflow:hidden;background:var(--ws-surface);border-left:1px solid var(--ws-border);display:flex;flex-direction:column;transition:width .22s cubic-bezier(.4,0,.2,1),min-width .22s cubic-bezier(.4,0,.2,1)}
+    #dp.open{width:358px;min-width:358px}
+    #dp-inner{width:358px;display:flex;flex-direction:column;height:100%;overflow:hidden}
+    .dp-hdr{padding:13px 15px;border-bottom:1px solid var(--ws-border);display:flex;align-items:center;gap:10px;flex-shrink:0}
+    .dp-hdr h3{font-size:13px;font-weight:500;color:var(--ws-text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .dp-close{width:26px;height:26px;border-radius:6px;border:1px solid var(--ws-border);background:transparent;color:var(--ws-muted);font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .12s}
+    .dp-close:hover{background:var(--ws-surface-2);color:var(--ws-text)}
+    #dp-body{flex:1;overflow-y:auto}
+    #dp-body::-webkit-scrollbar{width:3px}
+    #dp-body::-webkit-scrollbar-thumb{background:var(--ws-muted-2);border-radius:3px}
+    .dp-preview{background:var(--ws-surface-2);border-bottom:1px solid var(--ws-border);min-height:170px;max-height:230px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+    .dp-preview img{max-width:100%;max-height:230px;object-fit:contain}
+    .dp-preview pre{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ws-muted);padding:14px;white-space:pre-wrap;word-break:break-all;max-height:230px;overflow:hidden;width:100%;line-height:1.6}
+    .dp-sec{padding:13px 15px;border-bottom:1px solid var(--ws-border)}
+    .dp-sec-lbl{font-size:9.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--ws-muted);margin-bottom:8px}
+    .dp-ta{width:100%;background:var(--ws-surface-2);border:1px solid var(--ws-border);border-radius:var(--r-sm);padding:9px 11px;font-size:12.5px;font-family:'DM Sans',sans-serif;color:var(--ws-text);resize:none;line-height:1.5;min-height:70px;outline:none;transition:border-color .12s}
+    .dp-ta:focus{border-color:rgba(55,138,221,.5)}
+    .dp-ta::placeholder{color:var(--ws-muted-2)}
+    /* AI section */
+    .ai-row{display:flex;gap:7px;align-items:flex-end}
+    .ai-inp{flex:1;background:var(--ws-surface-2);border:1px solid var(--ws-border);border-radius:var(--r-sm);padding:8px 10px;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--ws-text);outline:none;transition:border-color .12s;resize:none;line-height:1.4;min-height:38px}
+    .ai-inp:focus{border-color:rgba(55,138,221,.5)}
+    .ai-inp::placeholder{color:var(--ws-muted-2)}
+    .ai-btn{background:var(--accent);color:#fff;border:none;border-radius:var(--r-sm);padding:8px 11px;font-size:12px;font-weight:500;white-space:nowrap;transition:background .12s;display:flex;align-items:center;gap:5px;flex-shrink:0}
+    .ai-btn:hover{background:var(--accent-dk)}
+    .ai-btn:disabled{opacity:.5;cursor:not-allowed}
+    .todo-list{display:flex;flex-direction:column;gap:5px;margin-top:9px}
+    .todo-item{display:flex;align-items:flex-start;gap:9px;padding:7px 9px;border-radius:var(--r-sm);background:rgba(255,255,255,.025);border:1px solid var(--ws-border);transition:background .12s}
+    .todo-item.done-item{opacity:.45}
+    .tcb{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--ws-muted-2);background:transparent;flex-shrink:0;margin-top:1px;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;transition:all .12s}
+    .tcb.checked{background:var(--c-img);border-color:var(--c-img)}
+    .t-text{font-size:12px;color:var(--ws-text);line-height:1.45;flex:1}
+    .todo-item.done-item .t-text{text-decoration:line-through;color:var(--ws-muted)}
+    .t-del{opacity:0;background:none;border:none;color:var(--ws-muted);font-size:13px;cursor:pointer;padding:0 2px;transition:opacity .12s;line-height:1}
+    .todo-item:hover .t-del{opacity:1}
+    .ai-thinking{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ws-muted);padding:8px 0}
+    .tdots span{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--accent);animation:td 1.2s ease infinite;margin-right:2px}
+    .tdots span:nth-child(2){animation-delay:.2s}
+    .tdots span:nth-child(3){animation-delay:.4s}
+    @keyframes td{0%,80%,100%{opacity:.2;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+    /* dp actions */
+    .dp-acts{display:flex;gap:7px;padding:13px 15px}
+    .dp-act{flex:1;padding:8px 9px;border-radius:var(--r-sm);font-size:12px;font-family:inherit;border:1px solid var(--ws-border);background:var(--ws-surface-2);color:var(--ws-muted);cursor:pointer;transition:all .12s}
+    .dp-act:hover{color:var(--ws-text);border-color:rgba(255,255,255,.14)}
+    .dp-act.danger:hover{color:#F09595;border-color:rgba(240,149,149,.3)}
+
+    /* ── MODALS ── */
+    .mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:800;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(2px)}
+    .mo.open{display:flex}
+    .modal{background:#1C2133;border:1px solid rgba(255,255,255,.1);border-radius:var(--r-lg);width:420px;max-width:100%;padding:24px;box-shadow:0 24px 64px rgba(0,0,0,.5)}
+    .modal h3{font-family:'Sora',sans-serif;font-size:15px;font-weight:700;color:var(--ws-text);margin-bottom:18px}
+    .mf{margin-bottom:13px}
+    .mf label{display:block;font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--ws-muted);margin-bottom:6px}
+    .mf input{width:100%;background:var(--ws-surface-2);border:1px solid var(--ws-border);border-radius:var(--r-sm);padding:9px 11px;font-size:13px;font-family:inherit;color:var(--ws-text);outline:none}
+    .mf input:focus{border-color:rgba(55,138,221,.5)}
+    .m-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+    .btn-cancel{background:transparent;border:1px solid var(--ws-border);border-radius:8px;padding:8px 14px;font-size:12.5px;font-family:inherit;color:var(--ws-muted);cursor:pointer;transition:background .12s}
+    .btn-cancel:hover{background:rgba(255,255,255,.06)}
+    .shape-row{display:flex;gap:7px;flex-wrap:wrap}
+    .s-opt{width:38px;height:38px;border-radius:9px;border:1px solid var(--ws-border);background:var(--ws-surface-2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .12s}
+    .s-opt.sel{border:2px solid var(--accent);background:rgba(55,138,221,.12)}
+
+    /* ── TOAST ── */
+    .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#22263A;color:var(--ws-text);border:1px solid var(--ws-border);padding:9px 18px;border-radius:9px;font-size:12.5px;z-index:999;white-space:nowrap;animation:fu .2s ease;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+    @keyframes fu{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+    #file-input{display:none}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:700px){#sidebar{width:52px;min-width:52px}#sidebar .sb-sub,#sidebar .sb-sec,#sidebar .sp-label,#sidebar .sp-count,#sidebar .add-sp span,#sidebar .storage-lbl,#sidebar .storage-track{display:none}#sidebar .sp-btn{justify-content:center;padding:8px 4px}#sidebar .add-sp{justify-content:center;padding:8px 4px}#dp.open{width:100%;position:fixed;inset:0;z-index:500}}
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ── SIDEBAR ── -->
+  <nav id="sidebar" aria-label="Spaces">
+    <div class="sb-head">
+      <div class="sb-logo">
+        <svg width="20" height="14" viewBox="0 0 40 28" fill="none" aria-hidden="true">
+          <ellipse cx="20" cy="21" rx="16" ry="6" fill="#B5D4F4"/>
+          <ellipse cx="11" cy="16" rx="10" ry="10" fill="#B5D4F4"/>
+          <ellipse cx="24" cy="13" rx="13" ry="11" fill="#B5D4F4"/>
+          <ellipse cx="18" cy="11" rx="9" ry="9" fill="#B5D4F4"/>
+        </svg>
+        CloudWork
+      </div>
+      <div class="sb-sub">Personal workspace</div>
+    </div>
+    <div class="sb-sec">Spaces</div>
+    <div id="spaces-list" role="list"></div>
+    <button class="add-sp" onclick="openSpaceModal()" aria-label="New space">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>New space</span>
+    </button>
+    <div class="storage-wrap">
+      <div class="storage-lbl"><span>Local storage</span><span id="s-val">0 KB</span></div>
+      <div class="storage-track"><div class="storage-fill" id="s-fill" style="width:0%"></div></div>
+    </div>
+  </nav>
+
+  <!-- ── WORKSPACE ── -->
+  <div id="workspace" role="main">
+    <div id="ws-hdr">
+      <div>
+        <div class="ws-title" id="ws-title">Your workspace</div>
+        <div class="ws-sub" id="ws-sub">Create a space to get started</div>
+      </div>
+      <div class="ws-acts">
+        <button class="btn-ghost" id="mgr-btn" style="display:none" onclick="openManageModal()">Manage space</button>
+        <button class="btn-primary" id="up-btn" style="display:none" onclick="triggerUpload()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload files
+        </button>
+      </div>
+    </div>
+
+    <div id="file-area">
+      <div id="drop-overlay" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span style="font-size:14px;font-weight:500">Drop files here</span>
+      </div>
+
+      <!-- No space selected -->
+      <div id="state-none" class="empty">
+        <svg width="72" height="50" viewBox="0 0 144 100" fill="none" aria-hidden="true">
+          <ellipse cx="72" cy="74" rx="56" ry="20" fill="#1C2133"/>
+          <ellipse cx="42" cy="56" rx="30" ry="28" fill="#1C2133"/>
+          <ellipse cx="86" cy="50" rx="38" ry="34" fill="#1C2133"/>
+          <ellipse cx="64" cy="42" rx="28" ry="26" fill="#1C2133"/>
+          <ellipse cx="72" cy="74" rx="56" ry="20" fill="#263060" opacity=".55"/>
+          <ellipse cx="42" cy="56" rx="30" ry="28" fill="#263060" opacity=".55"/>
+          <ellipse cx="86" cy="50" rx="38" ry="34" fill="#263060" opacity=".55"/>
+          <ellipse cx="64" cy="42" rx="28" ry="26" fill="#263060" opacity=".55"/>
+        </svg>
+        <h3>Your personal workspace</h3>
+        <p>Create named spaces for each project. Upload any file, write notes, and let AI generate step-by-step action plans.</p>
+      </div>
+
+      <!-- Space selected, no files -->
+      <div id="state-empty" class="empty" style="display:none">
+        <div class="drop-cta" onclick="triggerUpload()" role="button" tabindex="0" onkeydown="if(event.key==='Enter')triggerUpload()">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <p><strong>Click to upload</strong> or drag & drop<br/>Images, docs, code — up to 2 MB each</p>
+        </div>
+        <p style="font-size:12px">Your files are saved locally in your browser</p>
+      </div>
+
+      <div id="file-grid" role="list"></div>
+    </div>
+  </div>
+
+  <!-- ── DETAIL PANEL ── -->
+  <aside id="dp" aria-label="File details">
+    <div id="dp-inner">
+      <div class="dp-hdr">
+        <h3 id="dp-fname">File details</h3>
+        <button class="dp-close" onclick="closeDetail()" aria-label="Close panel">✕</button>
+      </div>
+      <div id="dp-body"></div>
+    </div>
+  </aside>
+</div>
+
+<!-- NEW SPACE MODAL -->
+<div class="mo" id="m-space" role="dialog" aria-modal="true" aria-labelledby="ms-h">
+  <div class="modal">
+    <h3 id="ms-h">New space</h3>
+    <div class="mf">
+      <label for="s-name">Space name</label>
+      <input id="s-name" type="text" placeholder="e.g. Design work, Side project…" autocomplete="off" onkeydown="if(event.key==='Enter')saveSpace()"/>
+    </div>
+    <div class="mf"><label>Icon shape</label><div class="shape-row" id="shape-pick"></div></div>
+    <div class="m-acts">
+      <button class="btn-cancel" onclick="closeModal('m-space')">Cancel</button>
+      <button class="btn-primary" onclick="saveSpace()">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- MANAGE SPACE MODAL -->
+<div class="mo" id="m-manage" role="dialog" aria-modal="true" aria-labelledby="mm-h">
+  <div class="modal">
+    <h3 id="mm-h">Manage space</h3>
+    <div class="mf"><label for="m-name">Space name</label><input id="m-name" type="text" autocomplete="off" onkeydown="if(event.key==='Enter')saveManage()"/></div>
+    <div class="m-acts" style="justify-content:space-between">
+      <button class="btn-primary" style="background:#8B1D1D" onclick="deleteSpace()">Delete space</button>
+      <div style="display:flex;gap:8px"><button class="btn-cancel" onclick="closeModal('m-manage')">Cancel</button><button class="btn-primary" onclick="saveManage()">Save</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- RENAME FILE MODAL -->
+<div class="mo" id="m-rename" role="dialog" aria-modal="true" aria-labelledby="mr-h">
+  <div class="modal">
+    <h3 id="mr-h">Rename file</h3>
+    <div class="mf"><label for="r-name">File name</label><input id="r-name" type="text" autocomplete="off" onkeydown="if(event.key==='Enter')saveRename()"/></div>
+    <div class="m-acts"><button class="btn-cancel" onclick="closeModal('m-rename')">Cancel</button><button class="btn-primary" onclick="saveRename()">Rename</button></div>
+  </div>
+</div>
+
+<input type="file" id="file-input" multiple onchange="handleFiles(this.files)"/>
+
+<script>
+/* ══ CONSTANTS ══════════════════════════════════════ */
+const SHAPES=['hexagon','diamond','ring','triangle','pentagon','square'];
+const SCOLS=['#85B7EB','#5DCAA5','#F09595','#AFA9EC','#97C459','#EF9F27'];
+const MAX_SIZE=2*1024*1024;
+
+/* ══ STATE ══════════════════════════════════════════ */
+let spaces=[],curSpace=null,curFile=null,selShape='hexagon',selColor=SCOLS[0],renameId=null;
+
+/* ══ STORAGE ════════════════════════════════════════ */
+const SK='cw:spaces';
+const FK=id=>`cw:files:${id}`;
+
+function loadSpaces(){try{spaces=JSON.parse(localStorage.getItem(SK)||'[]')}catch{spaces=[]}}
+function saveSpaces(){localStorage.setItem(SK,JSON.stringify(spaces))}
+function loadFiles(sid){try{return JSON.parse(localStorage.getItem(FK(sid))||'[]')}catch{return[]}}
+function saveFiles(sid,files){localStorage.setItem(FK(sid),JSON.stringify(files))}
+
+function updateMeter(){
+  let total=0;
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('cw:'))total+=(localStorage.getItem(k)||'').length*2}}catch{}
+  const mb=total/(1024*1024);const pct=Math.min(100,mb/5*100);
+  document.getElementById('s-fill').style.width=pct+'%';
+  document.getElementById('s-val').textContent=mb<1?(total/1024).toFixed(0)+' KB':mb.toFixed(1)+' MB';
+}
+
+/* ══ SHAPE SVG ══════════════════════════════════════ */
+function shapeSVG(type,color,size=20){
+  const h=size/2;let inner='';
+  if(type==='hexagon'){const r=h*.86,pts=Array.from({length:6},(_,i)=>{const a=(i*60-30)*Math.PI/180;return`${(h+r*Math.cos(a)).toFixed(1)},${(h+r*Math.sin(a)).toFixed(1)}`}).join(' ');inner=`<polygon points="${pts}" fill="${color}"/>`;}
+  else if(type==='diamond'){inner=`<polygon points="${h},${(h*.12).toFixed(1)} ${(h*1.88).toFixed(1)},${h} ${h},${(h*1.88).toFixed(1)} ${(h*.12).toFixed(1)},${h}" fill="${color}"/>`;}
+  else if(type==='ring'){inner=`<circle cx="${h}" cy="${h}" r="${(h*.76).toFixed(1)}" fill="none" stroke="${color}" stroke-width="${(size*.18).toFixed(1)}"/><circle cx="${h}" cy="${h}" r="${(h*.28).toFixed(1)}" fill="${color}"/>`;}
+  else if(type==='triangle'){inner=`<polygon points="${h},${(size*.1).toFixed(1)} ${(size*.92).toFixed(1)},${(size*.9).toFixed(1)} ${(size*.08).toFixed(1)},${(size*.9).toFixed(1)}" fill="${color}"/>`;}
+  else if(type==='pentagon'){const r=h*.86,pts=Array.from({length:5},(_,i)=>{const a=(i*72-90)*Math.PI/180;return`${(h+r*Math.cos(a)).toFixed(1)},${(h+r*Math.sin(a)).toFixed(1)}`}).join(' ');inner=`<polygon points="${pts}" fill="${color}"/>`;}
+  else{inner=`<rect x="${(size*.14).toFixed(1)}" y="${(size*.14).toFixed(1)}" width="${(size*.72).toFixed(1)}" height="${(size*.72).toFixed(1)}" rx="${(size*.14).toFixed(1)}" fill="${color}"/>`;}
+  return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" fill="none" aria-hidden="true">${inner}</svg>`;
+}
+
+/* ══ FILE HELPERS ════════════════════════════════════ */
+function cat(type,name){
+  if(type.startsWith('image/'))return'img';
+  if(type.startsWith('text/')||['application/json','application/javascript'].includes(type)||/\.(js|ts|jsx|tsx|py|rb|go|rs|java|c|cpp|cs|php|sh|yaml|yml|toml|md|html|css|scss|vue|svelte)$/i.test(name))return'code';
+  if(type==='application/pdf'||/\.(doc|docx|xls|xlsx|ppt|pptx|pdf)$/i.test(name))return'doc';
+  return'other';
+}
+const catC=c=>({img:'var(--c-img)',code:'var(--c-code)',doc:'var(--c-doc)',other:'var(--c-other)'}[c]||'var(--c-other)');
+const catBg=c=>({img:'var(--c-img-bg)',code:'var(--c-code-bg)',doc:'var(--c-doc-bg)',other:'var(--c-other-bg)'}[c]||'var(--c-other-bg)');
+const catLbl=c=>({img:'Image',code:'Code',doc:'Doc',other:'File'}[c]);
+function typeIcon(c,sz=36){const col=catC(c);
+  if(c==='img')return`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`;
+  if(c==='code')return`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`;
+  if(c==='doc')return`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`;
+  return`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="1.5"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>`;
+}
+const fmtSz=b=>b<1024?b+'B':b<1048576?(b/1024).toFixed(0)+'KB':(b/1048576).toFixed(1)+'MB';
+const fmtDt=ts=>{const d=new Date(ts);return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+const uid=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
+const esc=s=>(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+/* ══ RENDER SIDEBAR ══════════════════════════════════ */
+function renderSidebar(){
+  document.getElementById('spaces-list').innerHTML=spaces.map(s=>{
+    const fc=loadFiles(s.id).length;const active=curSpace===s.id;
+    return`<button class="sp-btn${active?' active':''}" onclick="selectSpace('${s.id}')" role="listitem" aria-current="${active}">
+      <div class="sp-icon">${shapeSVG(s.shape,active?s.color:s.color+'aa',20)}</div>
+      <span class="sp-label">${esc(s.name)}</span>
+      ${fc?`<span class="sp-count">${fc}</span>`:''}
+    </button>`;
+  }).join('');
+  updateMeter();
+}
+
+/* ══ SELECT SPACE ════════════════════════════════════ */
+function selectSpace(id){
+  curSpace=id;curFile=null;closeDetail();
+  const sp=spaces.find(s=>s.id===id);
+  document.getElementById('ws-title').textContent=sp?.name||'';
+  document.getElementById('up-btn').style.display='';
+  document.getElementById('mgr-btn').style.display='';
+  renderSidebar();renderFiles();
+}
+
+/* ══ RENDER FILES ════════════════════════════════════ */
+function renderFiles(){
+  const none=document.getElementById('state-none');
+  const empty=document.getElementById('state-empty');
+  const grid=document.getElementById('file-grid');
+  if(!curSpace){none.style.display='flex';empty.style.display='none';grid.innerHTML='';document.getElementById('ws-sub').textContent='Create a space to get started';return;}
+  none.style.display='none';
+  const files=loadFiles(curSpace);
+  document.getElementById('ws-sub').textContent=files.length?`${files.length} file${files.length!==1?'s':''} · saved locally`:'No files yet';
+  if(!files.length){empty.style.display='flex';grid.innerHTML='';return;}
+  empty.style.display='none';
+  grid.innerHTML=files.map(f=>{
+    const c=cat(f.type,f.name);
+    const done=(f.todos||[]).filter(t=>t.done).length,tot=(f.todos||[]).length;
+    const prev=c==='img'&&f.dataURL?`<img src="${f.dataURL}" alt="${esc(f.name)}" loading="lazy"/>`:`<div style="opacity:.45">${typeIcon(c,38)}</div>`;
+    return`<div class="fc${curFile===f.id?' selected':''}" onclick="openDetail('${f.id}')" tabindex="0" onkeydown="if(event.key==='Enter')openDetail('${f.id}')" role="listitem" aria-label="${esc(f.name)}">
+      <div class="fc-prev" style="background:${catBg(c)}">${prev}<span class="fc-badge" style="background:${catBg(c)};color:${catC(c)}">${catLbl(c)}</span></div>
+      <div class="fc-meta">
+        <div class="fc-name" title="${esc(f.name)}">${esc(f.name)}</div>
+        <div class="fc-info"><span>${fmtSz(f.size)}</span><span>${fmtDt(f.uploadedAt)}</span></div>
+        ${tot?`<div class="fc-todos"><div class="tdot"></div>${done}/${tot} steps done</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ══ OPEN DETAIL ════════════════════════════════════ */
+function openDetail(fid){
+  curFile=fid;
+  const files=loadFiles(curSpace);
+  const f=files.find(x=>x.id===fid);if(!f)return;
+  const c=cat(f.type,f.name);
+  document.querySelectorAll('.fc').forEach(el=>{el.classList.toggle('selected',el.getAttribute('onclick')===`openDetail('${fid}')`)});
+  
+  let prevHTML='';
+  if(c==='img'&&f.dataURL)prevHTML=`<img src="${f.dataURL}" alt="${esc(f.name)}"/>`;
+  else if(c==='code'&&f.textContent)prevHTML=`<pre>${esc(f.textContent.slice(0,1400))}${f.textContent.length>1400?'\n…':''}</pre>`;
+  else prevHTML=`<div style="opacity:.22">${typeIcon(c,54)}</div>`;
+  
+  const todos=(f.todos||[]);
+  const todosHTML=todos.map(t=>`<div class="todo-item${t.done?' done-item':''}" id="ti-${t.id}">
+    <button class="tcb${t.done?' checked':''}" onclick="toggleTodo('${fid}','${t.id}')" aria-label="${t.done?'Uncheck':'Check'}">
+      ${t.done?`<svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg>`:''}
+    </button>
+    <span class="t-text">${esc(t.text)}</span>
+    <button class="t-del" onclick="deleteTodo('${fid}','${t.id}')" aria-label="Remove step">✕</button>
+  </div>`).join('');
+  
+  document.getElementById('dp-fname').textContent=f.name;
+  document.getElementById('dp-body').innerHTML=`
+    <div class="dp-preview">${prevHTML}</div>
+    
+    <div class="dp-sec">
+      <div class="dp-sec-lbl">What needs to be done</div>
+      <textarea class="dp-ta" placeholder="Describe what you need to accomplish with this file…" onchange="saveField('${fid}','description',this.value)">${esc(f.description||'')}</textarea>
+    </div>
+    
+    <div class="dp-sec">
+      <div class="dp-sec-lbl">AI action steps</div>
+      <div class="ai-row">
+        <textarea class="ai-inp" id="ai-inp" placeholder="Give the AI a prompt… e.g. 'Optimize for web performance'" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();generateTodos('${fid}')}" rows="2"></textarea>
+        <button class="ai-btn" id="ai-btn" onclick="generateTodos('${fid}')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          Generate
+        </button>
+      </div>
+      <div id="todo-area">${todos.length?`<div class="todo-list">${todosHTML}</div>`:''}</div>
+    </div>
+    
+    <div class="dp-sec">
+      <div class="dp-sec-lbl">Notes</div>
+      <textarea class="dp-ta" placeholder="Links, ideas, references…" style="min-height:84px" onchange="saveField('${fid}','notes',this.value)">${esc(f.notes||'')}</textarea>
+    </div>
+    
+    <div class="dp-acts">
+      <button class="dp-act" onclick="downloadFile('${fid}')">Download</button>
+      <button class="dp-act" onclick="openRename('${fid}')">Rename</button>
+      <button class="dp-act danger" onclick="deleteFile('${fid}')">Delete</button>
+    </div>`;
+  
+  document.getElementById('dp').classList.add('open');
+}
+
+function closeDetail(){document.getElementById('dp').classList.remove('open');curFile=null;document.querySelectorAll('.fc').forEach(c=>c.classList.remove('selected'));}
+
+/* ══ FIELD SAVE ══════════════════════════════════════ */
+function saveField(fid,field,val){
+  const files=loadFiles(curSpace);const f=files.find(x=>x.id===fid);if(!f)return;
+  f[field]=val;saveFiles(curSpace,files);
+}
+
+/* ══ TODOS ══════════════════════════════════════════ */
+function toggleTodo(fid,tid){
+  const files=loadFiles(curSpace);const f=files.find(x=>x.id===fid);if(!f)return;
+  const t=(f.todos||[]).find(x=>x.id===tid);if(!t)return;
+  t.done=!t.done;saveFiles(curSpace,files);
+  openDetail(fid);renderFiles();
+}
+function deleteTodo(fid,tid){
+  const files=loadFiles(curSpace);const f=files.find(x=>x.id===fid);if(!f)return;
+  f.todos=(f.todos||[]).filter(x=>x.id!==tid);saveFiles(curSpace,files);
+  document.getElementById('ti-'+tid)?.remove();renderFiles();
+}
+
+/* ══ AI TODO GENERATE ════════════════════════════════ */
+async function generateTodos(fid){
+  const prompt=document.getElementById('ai-inp')?.value?.trim();
+  if(!prompt){showToast('Enter a prompt first');return;}
+  const files=loadFiles(curSpace);const f=files.find(x=>x.id===fid);if(!f)return;
+  const btn=document.getElementById('ai-btn');const area=document.getElementById('todo-area');
+  btn.disabled=true;
+  area.innerHTML=`<div class="ai-thinking"><span>Thinking</span><span class="tdots"><span></span><span></span><span></span></span></div>`;
+  try{
+    const res=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prompt,fileName:f.name,fileType:catLbl(cat(f.type,f.name))})});
+    const data=await res.json();
+    const text=(data?.content||[]).find(b=>b.type==='text')?.text||'';
+    let steps=[];
+    try{const m=text.match(/\[[\s\S]*\]/);if(m)steps=JSON.parse(m[0]);}
+    catch{steps=text.split('\n').filter(l=>l.trim()).map(l=>l.replace(/^[\d\-\*\.]+\s*/,'').trim()).filter(Boolean);}
+    if(!steps.length){area.innerHTML=`<p style="font-size:12px;color:var(--ws-muted);padding:6px 0">No steps returned — try a more specific prompt.</p>`;btn.disabled=false;return;}
+    const newTodos=steps.map(s=>({id:uid(),text:s,done:false}));
+    f.todos=[...(f.todos||[]),...newTodos];
+    saveFiles(curSpace,files);
+    const html=f.todos.map(t=>`<div class="todo-item${t.done?' done-item':''}" id="ti-${t.id}">
+      <button class="tcb${t.done?' checked':''}" onclick="toggleTodo('${fid}','${t.id}')" aria-label="Toggle">${t.done?`<svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg>`:''}</button>
+      <span class="t-text">${esc(t.text)}</span>
+      <button class="t-del" onclick="deleteTodo('${fid}','${t.id}')" aria-label="Remove">✕</button>
+    </div>`).join('');
+    area.innerHTML=`<div class="todo-list">${html}</div>`;
+    renderFiles();
+  }catch{
+    area.innerHTML=`<p style="font-size:12px;color:#F09595;padding:6px 0">AI not connected — add ANTHROPIC_API_KEY to Vercel environment variables. See README.</p>`;
+  }
+  btn.disabled=false;
+}
+
+/* ══ FILE UPLOAD ════════════════════════════════════ */
+function triggerUpload(){document.getElementById('file-input').click();}
+function handleFiles(list){
+  if(!curSpace){showToast('Select a space first');return;}
+  Array.from(list).forEach(processFile);
+  document.getElementById('file-input').value='';
+}
+function processFile(file){
+  if(file.size>MAX_SIZE){showToast(`${file.name} over 2MB — skipped`);return;}
+  const r=new FileReader();
+  r.onload=e=>{
+    const c=cat(file.type,file.name);
+    const entry={id:uid(),name:file.name,type:file.type||'application/octet-stream',size:file.size,uploadedAt:Date.now(),
+      dataURL:c==='img'?e.target.result:null,
+      textContent:c==='code'?e.target.result:null,
+      notes:'',description:'',todos:[]};
+    try{
+      const files=loadFiles(curSpace);files.push(entry);saveFiles(curSpace,files);
+      renderFiles();renderSidebar();showToast(`${file.name} added`);
+    }catch(err){
+      showToast(err.name==='QuotaExceededError'?'Storage full — delete some files':'Could not save file');
+    }
+  };
+  cat(file.type,file.name)==='code'?r.readAsText(file):r.readAsDataURL(file);
+}
+
+/* ══ DOWNLOAD / DELETE ══════════════════════════════ */
+function downloadFile(fid){
+  const f=loadFiles(curSpace).find(x=>x.id===fid);if(!f)return;
+  if(f.dataURL){const a=document.createElement('a');a.href=f.dataURL;a.download=f.name;a.click();return;}
+  if(f.textContent){const b=new Blob([f.textContent],{type:f.type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();}
+}
+function deleteFile(fid){
+  if(!confirm('Delete this file? Cannot be undone.'))return;
+  saveFiles(curSpace,loadFiles(curSpace).filter(x=>x.id!==fid));
+  closeDetail();renderFiles();renderSidebar();showToast('File deleted');
+}
+
+/* ══ RENAME ═════════════════════════════════════════ */
+function openRename(fid){
+  renameId=fid;const f=loadFiles(curSpace).find(x=>x.id===fid);if(!f)return;
+  document.getElementById('r-name').value=f.name;openModal('m-rename');
+  setTimeout(()=>document.getElementById('r-name').focus(),60);
+}
+function saveRename(){
+  const name=document.getElementById('r-name').value.trim();if(!name||!renameId)return;
+  const files=loadFiles(curSpace);const f=files.find(x=>x.id===renameId);if(!f)return;
+  f.name=name;saveFiles(curSpace,files);closeModal('m-rename');
+  document.getElementById('dp-fname').textContent=name;renderFiles();
+}
+
+/* ══ SPACES ═════════════════════════════════════════ */
+function openSpaceModal(){
+  selShape=SHAPES[spaces.length%SHAPES.length];selColor=SCOLS[spaces.length%SCOLS.length];
+  document.getElementById('s-name').value='';
+  renderShapePick('shape-pick');openModal('m-space');
+  setTimeout(()=>document.getElementById('s-name').focus(),60);
+}
+function saveSpace(){
+  const name=document.getElementById('s-name').value.trim();if(!name)return;
+  const sp={id:uid(),name,shape:selShape,color:selColor,createdAt:Date.now()};
+  spaces.push(sp);saveSpaces();closeModal('m-space');renderSidebar();selectSpace(sp.id);
+}
+function openManageModal(){
+  const sp=spaces.find(s=>s.id===curSpace);if(!sp)return;
+  document.getElementById('m-name').value=sp.name;openModal('m-manage');
+  setTimeout(()=>document.getElementById('m-name').focus(),60);
+}
+function saveManage(){
+  const name=document.getElementById('m-name').value.trim();if(!name)return;
+  const sp=spaces.find(s=>s.id===curSpace);if(!sp)return;
+  sp.name=name;saveSpaces();closeModal('m-manage');
+  document.getElementById('ws-title').textContent=name;renderSidebar();
+}
+function deleteSpace(){
+  if(!confirm('Delete this space and all its files? Cannot be undone.'))return;
+  localStorage.removeItem(FK(curSpace));spaces=spaces.filter(s=>s.id!==curSpace);saveSpaces();
+  curSpace=null;curFile=null;closeModal('m-manage');closeDetail();
+  document.getElementById('up-btn').style.display='none';document.getElementById('mgr-btn').style.display='none';
+  document.getElementById('ws-title').textContent='Your workspace';
+  document.getElementById('ws-sub').textContent='Create a space to get started';
+  renderSidebar();renderFiles();
+}
+
+/* ══ SHAPE PICKER ════════════════════════════════════ */
+function renderShapePick(cid){
+  document.getElementById(cid).innerHTML=SHAPES.map((s,i)=>{
+    const col=SCOLS[i];const isSel=s===selShape;
+    return`<button class="s-opt${isSel?' sel':''}" onclick="pickShape('${s}','${col}','${cid}')" aria-label="${s}" aria-pressed="${isSel}">${shapeSVG(s,col,18)}</button>`;
+  }).join('');
+}
+function pickShape(shape,color,cid){
+  selShape=shape;selColor=color;
+  document.querySelectorAll(`#${cid} .s-opt`).forEach((el,i)=>{const s=SHAPES[i]===shape;el.classList.toggle('sel',s);el.setAttribute('aria-pressed',s);});
+}
+
+/* ══ DRAG & DROP ════════════════════════════════════ */
+const fa=document.getElementById('file-area'),ov=document.getElementById('drop-overlay');
+fa.addEventListener('dragover',e=>{e.preventDefault();if(curSpace)ov.classList.add('on');});
+fa.addEventListener('dragleave',e=>{if(!fa.contains(e.relatedTarget))ov.classList.remove('on');});
+fa.addEventListener('drop',e=>{e.preventDefault();ov.classList.remove('on');if(!curSpace){showToast('Select a space first');return;}handleFiles(e.dataTransfer.files);});
+
+/* ══ MODALS ══════════════════════════════════════════ */
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.mo').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.mo.open').forEach(m=>m.classList.remove('open'));});
+
+/* ══ TOAST ══════════════════════════════════════════ */
+function showToast(msg){
+  document.querySelectorAll('.toast').forEach(t=>t.remove());
+  const t=document.createElement('div');t.className='toast';t.textContent=msg;t.setAttribute('role','status');
+  document.body.appendChild(t);setTimeout(()=>t.remove(),2600);
+}
+
+/* ══ BOOT ═══════════════════════════════════════════ */
+loadSpaces();renderSidebar();renderFiles();
+</script>
+</body>
+</html>
