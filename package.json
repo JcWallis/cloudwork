@@ -1,0 +1,17 @@
+{
+  "type": "module"
+}
+```
+
+4. Click **Commit new file**
+
+Vercel will auto-redeploy in about 30 seconds and that warning disappears.
+
+---
+
+That warning appears because `ai.js` uses modern JavaScript syntax (`export default`) and Vercel wanted to double-check you meant it. Adding `package.json` with `"type": "module"` tells it "yes, I'm using modern JS, that's intentional." It's not breaking anything — it's just Vercel being cautious. Once you add that file your repo will have four files total:
+```
+index.html
+package.json   ← new
+api/ai.js
+README.md
